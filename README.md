@@ -71,7 +71,10 @@ by validator consensus over public sources:
 | Sports Result Attestation | [0x52f4C48c372053131c84d08942ABFF01E3274168](https://explorer-studio.genlayer.com/address/0x52f4C48c372053131c84d08942ABFF01E3274168) |
 | Service Uptime Attestation | [0x31C2b3F3c5c1c75488762589b8e54Da150f1C1cc](https://explorer-studio.genlayer.com/address/0x31C2b3F3c5c1c75488762589b8e54Da150f1C1cc) |
 
-Contract sources:
+Contract sources — the complete source of all six contracts is in this
+repository under [`contracts/`](contracts/README.md), with the method
+mappings from the frontend to each contract method. The original
+repositories are:
 
 - https://github.com/chenyejun/genlayer-grant-milestone-release
 - https://github.com/chenyejun/genlayer-fact-check-attestation
