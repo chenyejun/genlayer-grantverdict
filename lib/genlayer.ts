@@ -30,7 +30,7 @@ export const CONTRACTS = {
     role: "Claims checked against public sources by validator consensus; attestations can be challenged with new evidence.",
   },
   escrow: {
-    address: "0x855b4C3fD7A7Af27Ee0E0b9b6e057f3D6377e289" as Address,
+    address: "0xa1D3c48057785482d530184C2c8d5C84E910677f" as Address,
     name: "Escrow Dispute Mediation",
     repo: "https://github.com/chenyejun/genlayer-escrow-dispute-mediation",
     role: "Work escrow with a consensus mediation path: a dispute is judged against the frozen agreement and both sides' evidence.",

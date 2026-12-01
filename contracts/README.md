@@ -43,15 +43,20 @@ Method mappings — frontend call → contract method → what it does:
 ### 2. Escrow Dispute Mediation — the dispute path
 
 - **Address (StudioNet):**
-  [0x855b4C3fD7A7Af27Ee0E0b9b6e057f3D6377e289](https://explorer-studio.genlayer.com/address/0x855b4C3fD7A7Af27Ee0E0b9b6e057f3D6377e289)
+  [0xa1D3c48057785482d530184C2c8d5C84E910677f](https://explorer-studio.genlayer.com/address/0xa1D3c48057785482d530184C2c8d5C84E910677f)
 - **Source:** `contracts/genlayer-escrow-dispute-mediation/EscrowDisputeMediation.py`
-  (766 lines)
+  (902 lines)
 - **Original repository:**
   https://github.com/chenyejun/genlayer-escrow-dispute-mediation
 - **Purpose:** when a delivery is contested, the payout is decided here
   instead of by either party. Funds are locked against a frozen agreement
   text; a dispute is judged by consensus against that agreement and both
-  sides' evidence, and the decided split is paid out.
+  sides' evidence, and the decided split is paid out. A permanently
+  failing evidence page is recorded as failed evidence for that side
+  instead of blocking the round, and a dispute still unresolved 48
+  hours after it opened can be settled by timeout with a full refund
+  to the payer — so a dead evidence link can never keep the funds
+  locked indefinitely.
 
 Method mappings:
 
@@ -62,7 +67,8 @@ Method mappings:
 | `app/escrow/page.tsx` — `write.run({ functionName: "cancel_escrow" })` | `cancel_escrow` | Cancels the escrow and refunds the payer. |
 | `app/escrow/page.tsx` — `write.run({ functionName: "open_dispute" })` | `open_dispute` | Either side opens a dispute with a statement and an evidence URL. |
 | `app/escrow/page.tsx` — `write.run({ functionName: "submit_response" })` | `submit_response` | The counterparty answers with its own statement and evidence. |
-| `app/escrow/page.tsx` — `write.run({ functionName: "resolve_dispute" })` | `resolve_dispute` | The consensus round. The leader reads the frozen agreement and both sides' evidence; the validator re-runs the judgement. While the counterparty is still inside its response window and has not answered, resolution reverts — one side's case alone never settles the payout. On agreement `_pay_split` transfers the decided split. |
+| `app/escrow/page.tsx` — `write.run({ functionName: "resolve_dispute" })` | `resolve_dispute` | The consensus round. The leader reads the frozen agreement and both sides' evidence; the validator re-runs the judgement. While the counterparty is still inside its response window and has not answered, resolution reverts — one side's case alone never settles the payout. On agreement `_pay_split` transfers the decided split. A permanently failing evidence page (4xx, empty body) is recorded as failed evidence for that side instead of blocking the round; the validator must also agree on which pages failed. |
+| `app/escrow/page.tsx` — not yet wired | `settle_expired_dispute` | Timeout settlement. Anyone may call it once the response deadline plus a 24-hour grace has passed and the dispute is still unresolved; the locked funds are refunded to the payer in full and the dispute closes as expired. The frontend does not call this yet — it is invoked from Studio or the CLI. |
 | `app/escrow/page.tsx`, `app/page.tsx` — reads | `stats`, `list_escrows`, `get_dispute` | Read-only views of escrow and dispute state. |
 
 ### 3. Fact-Check Attestation Registry — evidence layer
